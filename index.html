@@ -245,7 +245,7 @@ input[type=range]{width:100%;height:36px;accent-color:#3a3e44}
 <div class="top"><a class="back" href="#home"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg><span class="bt">首页<span class="kr">홈</span></span></a><div class="t"><b>收藏柜</b><span class="kr">진열장</span></div><span style="width:72px"></span></div>
 <p class="pairT">我们的对戒 <span class="kr sm">· 우리의 커플링</span></p>
 <div class="pair" id="pair"></div>
-<div class="filters" id="filters"><button data-f="all">全部</button><button data-f="mine">我做的</button><button data-f="theirs">TA 做的</button></div>
+<div class="filters" id="filters"><button data-f="all">全部</button><button data-f="mine">我做的</button><button data-f="theirs">他做的</button></div>
 <div class="cgrid" id="cgrid"></div>
 </section>
 
@@ -311,7 +311,9 @@ input[type=range]{width:100%;height:36px;accent-color:#3a3e44}
 #mbtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid #d3d6da;background:rgba(255,255,255,.85);display:grid;place-items:center;color:#8d939b}
 #mbtn[aria-pressed=true]{color:var(--ink);animation:spinm 6s linear infinite}
 @keyframes spinm{to{transform:rotate(360deg)}}
+body.lock #mbtn{display:none}
 body.making #mbtn{bottom:auto;top:116px;right:auto;left:10px}
+.del{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:#8a6a6a;font-size:12px;text-decoration:underline;text-underline-offset:3px}
 #toast{position:fixed;left:50%;top:20px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:#f4f5f6;padding:10px 18px;border-radius:999px;transition:.3s;z-index:9;text-align:center;line-height:1.3;pointer-events:none;font-size:14px}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast .kr{display:block;font-size:10px;color:#c9cdd2}
@@ -327,8 +329,8 @@ body.making #mbtn{bottom:auto;top:116px;right:auto;left:10px}
 <p class="q" id="sendT" style="text-align:center">戒指做好啦 <span class="kr sm">· 완성!</span></p>
 <label>戒指名字 <span class="kr sm">반지 이름</span><input class="txt" id="sname" maxlength="14" placeholder="比如：初雪" style="margin-top:4px"></label>
 <div class="chips" id="sopts"></div>
-<label id="scardWrap">写一张小卡片 <span class="kr sm">카드 쓰기</span><textarea class="txt" id="scard" maxlength="300" placeholder="TA 拆开戒指盒时会看到" style="margin-top:4px"></textarea></label>
-<div class="btns"><button class="btn" id="scancel">再改改<span class="kr">더 고칠래</span></button><button class="btn main" id="sgo">放进 TA 的戒指盒<span class="kr">보내기</span></button></div>
+<label id="scardWrap">写一张小卡片 <span class="kr sm">카드 쓰기</span><textarea class="txt" id="scard" maxlength="300" placeholder="他拆开戒指盒时会看到" style="margin-top:4px"></textarea></label>
+<div class="btns"><button class="btn" id="scancel">再改改<span class="kr">더 고칠래</span></button><button class="btn main" id="sgo">放进他的戒指盒<span class="kr">보내기</span></button></div>
 </div></div>
 
 <div class="ov" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vT"><div class="vwrap">
@@ -346,11 +348,13 @@ body.making #mbtn{bottom:auto;top:116px;right:auto;left:10px}
 <div id="cRows"></div>
 <p class="cno" id="cNo"></p><p class="sm kr" style="text-align:center" id="cNoK"></p>
 <div class="btns" style="margin-top:16px;flex-wrap:wrap"><button class="btn" id="c3d">转起来看<span class="kr">3D로 보기</span></button><button class="btn main" id="cWear">就戴这枚<span class="kr">이걸로 낄래</span></button><button class="btn" id="cClose" style="flex-basis:100%">关闭<span class="kr">닫기</span></button></div>
+<button class="del" id="cDel" hidden></button>
 </div></div>
 
 <div class="ov" id="ribbon" role="dialog" aria-modal="true" aria-labelledby="rbT"><div class="card">
 <p class="sub" id="rbM"></p><p class="q" id="rbT" style="white-space:pre-line;line-height:1.7"></p><p class="qk kr" id="rbK" style="white-space:pre-line"></p>
 <button class="btn" id="rbClose" style="width:100%;flex:none">好<span class="kr">닫기</span></button>
+<button class="del" id="rbDel" hidden>解下这条缎带 · 리본 풀기</button>
 </div></div>
 
 <div class="ov sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="card">
@@ -363,6 +367,10 @@ body.making #mbtn{bottom:auto;top:116px;right:auto;left:10px}
 </div></div>
 
 <button id="mbtn" aria-label="音乐" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+<div class="ov" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cfT"><div class="card">
+<p class="q" id="cfT"></p><p class="qk kr" id="cfK" style="margin-top:2px"></p>
+<div class="btns"><button class="btn" id="cfNo">算了<span class="kr">취소</span></button><button class="btn main" id="cfGo" style="background:#6b3a3a;border-color:#6b3a3a">删除<span class="kr">삭제</span></button></div>
+</div></div>
 <div id="toast" role="status"></div>
 <script>
 /* ===== 网站设置：接上数据库后，在这里填 firebase 和 room ===== */
@@ -401,7 +409,7 @@ function emit(c){(listeners[c]||[]).forEach(f=>f(cache[c]))}
 const store={
  mode:'local',
  on(c,f){(listeners[c]=listeners[c]||[]).push(f);f(cache[c])},
- async add(c,obj){},async update(c,id,patch){},async setMeta(k,v){}
+ async add(c,obj){},async update(c,id,patch){},async remove(c,id){},async setMeta(k,v){}
 };
 function useLocal(){
  store.mode='local';
@@ -409,6 +417,7 @@ function useLocal(){
  const save=fn=>{const db=ls.get('site-db',{rings:{},ribbons:{},meta:{}});fn(db);ls.set('site-db',db);load()};
  store.add=async(c,obj)=>{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);save(db=>{db[c]=db[c]||{};db[c][id]=obj});return id};
  store.update=async(c,id,patch)=>save(db=>{if(db[c]&&db[c][id])Object.assign(db[c][id],patch)});
+ store.remove=async(c,id)=>save(db=>{if(db[c])delete db[c][id]});
  store.setMeta=async(k,v)=>save(db=>{db.meta=db.meta||{};db.meta[k]=Object.assign(db.meta[k]||{},v)});
  addEventListener('storage',e=>{if(e.key==='site-db')load()});load()}
 async function useFirebase(){
@@ -422,6 +431,7 @@ async function useFirebase(){
  fs.onSnapshot(fs.collection(db,...base,'meta'),snap=>{const m={};snap.docs.forEach(d=>m[d.id]=d.data());cache.meta=m;emit('meta')});
  store.add=async(c,obj)=>(await fs.addDoc(fs.collection(db,...base,c),obj)).id;
  store.update=async(c,id,patch)=>fs.updateDoc(fs.doc(db,...base,c,id),patch);
+ store.remove=async(c,id)=>fs.deleteDoc(fs.doc(db,...base,c,id));
  store.setMeta=async(k,val)=>fs.setDoc(fs.doc(db,...base,'meta',k),val,{merge:true})}
 
 /* ================= 戒指选项 ================= */
@@ -590,6 +600,10 @@ function snapshot(design){build(design);const bg=scene.background;scene.backgrou
 
 /* ================= 小工具 ================= */
 function toast(a,b){const t=$('toast');t.innerHTML=esc(a)+(b?'<span class="kr">'+esc(b)+'</span>':'');t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
+let confirmFn=null;
+function ask2(title,ko,btn,btnKo,fn){$('cfT').textContent=title;$('cfK').textContent=ko;$('cfGo').firstChild.textContent=btn;$('cfGo').lastChild.textContent=btnKo;confirmFn=fn;overlay('confirm',true)}
+$('cfNo').addEventListener('click',()=>{overlay('confirm',false);confirmFn=null});
+$('cfGo').addEventListener('click',async()=>{const f=confirmFn;confirmFn=null;overlay('confirm',false);if(f){try{await f()}catch(e){console.error(e);toast('没成功，再试一次','실패했어요')}}});
 const koSubj=p=>p==='icarus'?'도훈이':'영재가';
 function overlay(id,on){$(id).classList.toggle('on',on);document.body.classList.toggle('lock',!!document.querySelector('.ov.on'))}
 function describe(d){const g=d.gem==='none'?'不镶石':NAME('gem',d.gem)+' · '+NAME('color',d.color)+' · '+NAME('setting',d.setting);
@@ -644,13 +658,13 @@ $('mno').addEventListener('click',()=>{overlay('modal',false);pending=null});
 /* 完成 → 送出 / 留着 */
 let sendTo='other';
 function openSend(){$('sname').value='';$('scard').value='';sendTo='other';renderSendOpts();overlay('send',true)}
-function renderSendOpts(){const o=P_[OTHER()];$('sopts').innerHTML=`<button class="chip" data-s="other" aria-pressed="${sendTo==='other'}"><span class="tx">送给${o.zh}<span class="kr">${o.ko}에게 보내기</span></span></button><button class="chip" data-s="keep" aria-pressed="${sendTo==='keep'}"><span class="tx">留给自己<span class="kr">내가 간직하기</span></span></button>`;$('scardWrap').hidden=sendTo!=='other';$('sgo').firstChild.textContent=sendTo==='other'?'放进 TA 的戒指盒':'放进收藏柜'}
+function renderSendOpts(){const o=P_[OTHER()];$('sopts').innerHTML=`<button class="chip" data-s="other" aria-pressed="${sendTo==='other'}"><span class="tx">送给${o.zh}<span class="kr">${o.ko}에게 보내기</span></span></button><button class="chip" data-s="keep" aria-pressed="${sendTo==='keep'}"><span class="tx">留给自己<span class="kr">내가 간직하기</span></span></button>`;$('scardWrap').hidden=sendTo!=='other';$('sgo').firstChild.textContent=sendTo==='other'?'放进他的戒指盒':'放进收藏柜'}
 $('sopts').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;sendTo=b.dataset.s;renderSendOpts()});
 $('done').addEventListener('click',openSend);$('scancel').addEventListener('click',()=>overlay('send',false));
 $('sgo').addEventListener('click',async()=>{const btn=$('sgo');if(btn.disabled)return;btn.disabled=true;try{
  const thumb=snapshot(S);build(S);const no=cache.rings.length+1;
  const rec={name:$('sname').value.trim()||('第 '+no+' 枚'),from:ME,to:sendTo==='other'?OTHER():ME,design:JSON.parse(JSON.stringify(S)),card:sendTo==='other'?$('scard').value.trim():'',thumb,createdAt:Date.now(),status:sendTo==='other'?'sent':'kept',no};
- await store.add('rings',rec);overlay('send',false);toast(sendTo==='other'?'已经放进 TA 的戒指盒啦':'已放进收藏柜',sendTo==='other'?'선물함에 넣었어요':'진열장에 넣었어요');location.hash='#home'}
+ await store.add('rings',rec);overlay('send',false);toast(sendTo==='other'?'已经放进他的戒指盒啦':'已放进收藏柜',sendTo==='other'?'선물함에 넣었어요':'진열장에 넣었어요');location.hash='#home'}
  catch(e){console.error(e);toast('没保存成功，再试一次','저장 실패')}finally{btn.disabled=false}});
 
 /* ================= 主题页 ================= */
@@ -683,9 +697,10 @@ function openCert(id){const r=cache.rings.find(x=>x.id===id);if(!r)return route(
  const rows=[['戒指名字','반지 이름',esc(r.name)],['来自 · 送给','보낸 사람 · 받는 사람',esc(who)],['日期','날짜',fmtDate(r.createdAt)],['款式','디자인',d.style],['主石','보석',d.gem],['装饰','장식',d.deco],['刻字','각인',`<span class="kr">${esc(d.text)}</span>`]];
  $('cImg').src=r.thumb||'';$('cRows').innerHTML=rows.map(x=>`<div class="crow"><span class="cl">${x[0]}<span class="kr">${x[1]}</span></span><span class="cv">${x[2]}</span></div>`).join('');
  $('cNo').textContent='我们的第 '+(r.no||1)+' 枚戒指';$('cNoK').textContent='우리의 '+(r.no||1)+'번째 반지';
- const canWear=(r.to===ME&&r.status!=='sent');const wearing=(cache.meta.pair||{})[ME]===id;$('cWear').hidden=!canWear;$('cWear').firstChild.textContent=wearing?'正戴着这枚':'就戴这枚';$('cWear').disabled=wearing;$('cWear').dataset.id=id;$('c3d').dataset.id=id;overlay('cert',true)}
+ const canWear=(r.to===ME&&r.status!=='sent');const wearing=(cache.meta.pair||{})[ME]===id;$('cWear').hidden=!canWear;$('cWear').firstChild.textContent=wearing?'正戴着这枚':'就戴这枚';$('cWear').disabled=wearing;$('cWear').dataset.id=id;$('c3d').dataset.id=id;const canDel=r.from===ME&&(r.status==='kept'||r.status==='sent');$('cDel').hidden=!canDel;$('cDel').textContent=r.status==='sent'&&r.to!==ME?'撤回这枚戒指（他还没拆）· 회수하기':'删除这枚戒指 · 삭제하기';$('cDel').dataset.id=id;overlay('cert',true)}
 $('cClose').addEventListener('click',()=>{overlay('cert',false);route()});
 $('cWear').addEventListener('click',async()=>{await store.setMeta('pair',{[ME]:$('cWear').dataset.id});toast('设为我们的对戒','커플링으로 정했어요');overlay('cert',false);location.hash='#coll'});
+$('cDel').addEventListener('click',()=>{const r=cache.rings.find(x=>x.id===$('cDel').dataset.id);if(!r)return;const recall=r.status==='sent'&&r.to!==ME;overlay('cert',false);ask2(recall?'真的要撤回「'+r.name+'」吗？':'真的要删掉「'+r.name+'」吗？',recall?'他的戒指盒里就不会出现这枚了 · 회수하면 선물함에서 사라져요':'删了就找不回来了 · 삭제하면 되돌릴 수 없어요',recall?'撤回':'删除',recall?'회수':'삭제',async()=>{await store.remove('rings',r.id);if((cache.meta.pair||{})[ME]===r.id)await store.setMeta('pair',{[ME]:''});toast(recall?'已撤回':'已删除',recall?'회수했어요':'삭제했어요');route()})});
 $('c3d').addEventListener('click',()=>{const r=cache.rings.find(x=>x.id===$('c3d').dataset.id);overlay('cert',false);if(r)showViewer(r,false)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cert]');if(b)openCert(b.dataset.cert)});
 
@@ -694,7 +709,7 @@ let filter='all';
 function visibleRings(){return cache.rings.filter(r=>r.from===ME||(r.to===ME&&r.status==='received'))}
 function renderColl(){const all=visibleRings().sort((a,b)=>b.createdAt-a.createdAt);const list=all.filter(r=>filter==='all'||(filter==='mine'?r.from===ME:r.from!==ME));
  $('filters').querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
- $('cgrid').innerHTML=list.length?list.map(r=>`<button class="rc" data-cert="${esc(r.id)}">${HEART}<img src="${esc(r.thumb)}" alt="${esc(r.name)}"><span class="rt"><b>${esc(r.name)}</b><span>${r.from===r.to?'自己留着':P_[r.from].zh+' → '+P_[r.to].zh} · ${fmtDate(r.createdAt).slice(5)}</span>${r.from===ME&&r.to!==ME&&r.status==='sent'?'<span class="wait">TA 还没拆</span>':''}</span></button>`).join(''):'<p class="note" style="grid-column:1/-1;text-align:center">还没有戒指，去做第一枚吧 · 첫 반지를 만들어 봐요</p>';
+ $('cgrid').innerHTML=list.length?list.map(r=>`<button class="rc" data-cert="${esc(r.id)}">${HEART}<img src="${esc(r.thumb)}" alt="${esc(r.name)}"><span class="rt"><b>${esc(r.name)}</b><span>${r.from===r.to?'自己留着':P_[r.from].zh+' → '+P_[r.to].zh} · ${fmtDate(r.createdAt).slice(5)}</span>${r.from===ME&&r.to!==ME&&r.status==='sent'?'<span class="wait">他还没拆</span>':''}</span></button>`).join(''):'<p class="note" style="grid-column:1/-1;text-align:center">还没有戒指，去做第一枚吧 · 첫 반지를 만들어 봐요</p>';
  const pair=cache.meta.pair||{};const cell=p=>{const r=cache.rings.find(x=>x.id===pair[p]);return `<div class="pc">${r?`<img src="${esc(r.thumb)}" alt="">`:'<div class="ph">还没选</div>'}<span class="script">${P_[p].en}</span><span class="pn">${r?esc(r.name):'在证书里点「就戴这枚」'}</span></div>`};
  $('pair').innerHTML=cell('icarus')+'<span class="amp script">&amp;</span>'+cell('asti')}
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;renderColl()});
@@ -712,8 +727,9 @@ function renderWreath(){const list=allRibbons();const show=list.slice(-9);const 
  const more=list.slice(0,-9);$('moreRibs').innerHTML=more.length?'<p class="note">更早的缎带</p>'+more.reverse().map(r=>`<button class="row" data-r="${esc(r.id)}"><span class="dot ${r.color==='green'?'g':''}"></span><span class="col2"><b>${lockedFor(r)?'还没到拆的日子':esc(r.text).slice(0,24)}</b><span>${P_[r.from].zh} · ${fmtDate(r.createdAt)}</span></span></button>`).join(''):'';
  ls.set('seenWreath',Date.now())}
 function openRibbon(id){const r=allRibbons().find(x=>x.id===id);if(!r)return;
- if(lockedFor(r)){$('rbT').textContent='还没到拆的日子哦';$('rbK').textContent=r.openAt.replace(/-/g,'.')+' 才能打开 · 그날 열어 봐요';$('rbM').textContent=P_[r.from].zh+' 系的缎带';overlay('ribbon',true);return}
- $('rbM').textContent=fmtDate(r.createdAt)+' · 来自 '+P_[r.from].zh+(r.color==='green'?' · 松绿缎带':' · 白缎带');$('rbT').textContent=r.text;$('rbK').textContent=r.ko||'';overlay('ribbon',true)}
+ if(lockedFor(r)){$('rbT').textContent='还没到拆的日子哦';$('rbK').textContent=r.openAt.replace(/-/g,'.')+' 才能打开 · 그날 열어 봐요';$('rbM').textContent=P_[r.from].zh+' 系的缎带';$('rbDel').hidden=true;overlay('ribbon',true);return}
+ $('rbM').textContent=fmtDate(r.createdAt)+' · 来自 '+P_[r.from].zh+(r.color==='green'?' · 松绿缎带':' · 白缎带');$('rbT').textContent=r.text;$('rbK').textContent=r.ko||'';$('rbDel').hidden=!(r.from===ME&&r.id!=='first');$('rbDel').dataset.id=r.id;overlay('ribbon',true)}
+$('rbDel').addEventListener('click',()=>{const id=$('rbDel').dataset.id;overlay('ribbon',false);ask2('要把这条缎带解下来吗？','解下来就找不回来了 · 풀면 되돌릴 수 없어요','解下来','풀기',async()=>{await store.remove('ribbons',id);toast('解下来了','풀었어요')})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)openRibbon(b.dataset.r)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=e.target.closest&&e.target.closest('.rib');if(b)openRibbon(b.dataset.r)}});
 $('rbClose').addEventListener('click',()=>overlay('ribbon',false));
@@ -755,7 +771,7 @@ function route(){let p=(location.hash||'').slice(1);
  PAGES.forEach(x=>$('p-'+x).hidden=x!==p);document.body.classList.toggle('making',p==='make');window.scrollTo(0,0);
  if(p==='make'){renderTabs();renderPane();build(S);setView('front');setSpin(true);mount($('stage'));$('undo').disabled=!hist.length}else if(!document.querySelector('#viewer.on'))mount(null);
  if(p==='home')renderHome();if(p==='box')renderBox();if(p==='coll')renderColl();if(p==='wreath')renderWreath();if(p==='intro')renderLetter()}
-addEventListener('hashchange',()=>{['cert','viewer','ribbon','settings','send','modal'].forEach(id=>$(id).classList.remove('on'));document.body.classList.remove('lock');route()});
+addEventListener('hashchange',()=>{['cert','viewer','ribbon','settings','send','modal','confirm'].forEach(id=>$(id).classList.remove('on'));document.body.classList.remove('lock');route()});
 const rerender=()=>{const p=(location.hash||'').slice(1);if(p==='home')renderHome();if(p==='box'&&!$('rbwrap').classList.contains('open'))renderBox();if(p==='coll')renderColl();if(p==='wreath')renderWreath()};
 ['rings','ribbons','meta'].forEach(c=>store.on(c,rerender));
 if(CONFIG.firebase&&CONFIG.room){useFirebase().catch(e=>{console.error(e);useLocal();toast('连不上数据库，先用本机模式','로컬 모드')})}else useLocal();
